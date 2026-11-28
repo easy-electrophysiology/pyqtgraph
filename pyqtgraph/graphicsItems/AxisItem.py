@@ -832,14 +832,6 @@ class AxisItem(GraphicsWidget):
         if self.logMode:
             return self.logTickValues(minVal, maxVal, size, ticks)
 
-        try:
-            top_level_tick = ticks[0][1]
-            new_ticks = ticks
-            new_ticks[0] = (ticks[0][0], [])
-            new_ticks[-1] = (ticks[-1][0], ticks[-1][1] + top_level_tick)
-            ticks = new_ticks
-        except:
-            pass
 
         #nticks = []
         #for t in ticks:
@@ -1031,9 +1023,12 @@ class AxisItem(GraphicsWidget):
                 
             lineAlpha = self.style["tickAlpha"]
             if lineAlpha is None:
-                lineAlpha = 255 / (i+1)
                 if self.grid is not False:
-                    lineAlpha *= self.grid/255. * fn.clip_scalar((0.05  * lengthInPixels / (len(ticks)+1)), 0., 1.)
+                    # Keep grid lines equally light without changing tick levels.
+                    lineAlpha = self.grid / 3.0
+                else:
+                    # Preserve normal tick-mark styling when the grid is off.
+                    lineAlpha = 255 / (i + 1)
             elif isinstance(lineAlpha, float):
                 lineAlpha *= 255
                 lineAlpha = max(0, int(round(lineAlpha)))
